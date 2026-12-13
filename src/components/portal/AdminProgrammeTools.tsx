@@ -8,18 +8,20 @@ export function ClientSwitcher({clients,clientId,onChange}:{clients:Profile[];cl
  const [search,setSearch]=useState('');
  const ordered=useMemo(()=>[...clients].sort((a,b)=>a.name.localeCompare(b.name)),[clients]);
  const visible=ordered.filter(c=>c.id===clientId||`${c.name} ${c.email}`.toLowerCase().includes(search.trim().toLowerCase()));
+ const matches=search.trim()?ordered.filter(c=>`${c.name} ${c.email}`.toLowerCase().includes(search.trim().toLowerCase())):[];
  const current=ordered.findIndex(c=>c.id===clientId);
  function select(id:string){onChange(id);setSearch('');}
  return <section className="cgp-client-switch" aria-label="Quick client switcher">
   <div className="cgp-switch-heading"><strong>Client workspace</strong><span>{current>=0?`${current+1} of ${ordered.length}`:`${ordered.length} clients`}</span></div>
   <div className="cgp-switch-controls">
-   <input type="search" aria-label="Find a client" placeholder="Find client…" value={search} onChange={e=>setSearch(e.target.value)}/>
+   <input type="search" aria-label="Find a client" placeholder="Find client…" value={search} onChange={e=>setSearch(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&matches.length){e.preventDefault();select(matches[0].id);}}}/>
    <select aria-label="Switch to client" value={clientId} onChange={e=>select(e.target.value)}>
     <option value="" disabled>Select client</option>
     {visible.map(c=><option value={c.id} key={c.id}>{c.name}{!c.active?' (paused)':''}</option>)}
    </select>
    <div className="cgp-stepper"><button type="button" aria-label="Previous client" title="Previous client" disabled={current<=0} onClick={()=>select(ordered[current-1].id)}>←</button><button type="button" aria-label="Next client" title="Next client" disabled={current<0||current>=ordered.length-1} onClick={()=>select(ordered[current+1].id)}>→</button></div>
   </div>
+  {search.trim()&&<div className="cgp-switch-results" aria-label="Matching clients">{matches.length?matches.slice(0,8).map(c=><button type="button" key={c.id} onClick={()=>select(c.id)}>{c.name}{!c.active?' (paused)':''} <span>↗</span></button>):<p className="cgp-subtext">No matching clients.</p>}{matches.length>8&&<p className="cgp-subtext">More matches in the client dropdown.</p>}</div>}
  </section>;
 }
 type Draft={exercise_id:string;prescription:string;coach_note:string};
@@ -45,8 +47,10 @@ export function BulkHomework({clients,exercises,assignments,initialClientId,acti
  async function submit(e:FormEvent<HTMLFormElement>){
   e.preventDefault();if(lock.current)return;setError('');setReceipt('');
   if(!ids.length||!drafts.length||count>200||drafts.some(d=>!d.prescription.trim())){setError('Choose clients and exercises, enter every prescription, and keep the batch to 200 assignments or fewer.');return;}
+  const payload={action:'homework-bulk',client_ids:ids,items:drafts};
+  if(JSON.stringify(payload).length>30000){setError('The notes are too long for one batch. Shorten them or split the assignment.');return;}
   lock.current=true;setSaving(true);
-  try{const result=await action({action:'homework-bulk',client_ids:ids,items:drafts});setReceipt(String(result.message||'Homework assigned.'));setDrafts([]);}
+  try{const result=await action(payload);setReceipt(String(result.message||'Homework assigned.'));setDrafts([]);}
   catch(e){setError(e instanceof Error?e.message:'Assignments could not be saved.');}
   finally{lock.current=false;setSaving(false);}
  }
