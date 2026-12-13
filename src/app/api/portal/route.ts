@@ -13,11 +13,11 @@ export async function GET(){try{
   allRows((a,b)=>db.from('cgp_profiles').select('*').order('name').order('id').range(a,b)),allRows((a,b)=>db.from('cgp_session_credits').select('*').order('id').range(a,b)),
   allRows((a,b)=>db.from('cgp_bookings').select('*').order('starts_at',{ascending:false}).order('id').range(a,b)),allRows((a,b)=>db.from('cgp_exercises').select('*').order('title').order('id').range(a,b)),
   allRows((a,b)=>db.from('cgp_homework').select('*').order('client_id').order('sort_order').order('created_at',{ascending:false}).order('id').range(a,b)),allRows((a,b)=>db.from('cgp_homework_logs').select('*').gte('done_on',new Date(Date.now()-30*86400000).toISOString().slice(0,10)).order('id').range(a,b)),
-  allRows((a,b)=>db.from('cgp_wearable_connections').select('id,client_id,provider,status,synced_at,consent_at').order('id').range(a,b)),allRows((a,b)=>db.from('cgp_wearable_metrics').select('*').gte('day',new Date(Date.now()-30*86400000).toISOString().slice(0,10)).order('day',{ascending:false}).order('connection_id').order('kind').order('source_id').range(a,b)),db.from('cgp_portal_settings').select('*'),db.from('cgp_monthly_plans').select('client_id,sessions_per_month,start_month')
+  allRows((a,b)=>db.from('cgp_wearable_connections').select('id,client_id,provider,status,synced_at,consent_at').order('id').range(a,b)),allRows((a,b)=>db.from('cgp_wearable_metrics').select('*').gte('day',new Date(Date.now()-30*86400000).toISOString().slice(0,10)).order('day',{ascending:false}).order('connection_id').order('kind').order('source_id').range(a,b)),db.from('cgp_portal_settings').select('*'),db.from('cgp_monthly_plans').select('client_id,sessions_per_month,start_month'),allRows((a,b)=>db.from('cgp_coach_notes').select('id,client_id,body,active,created_at,updated_at').eq('active',true).order('created_at',{ascending:false}).order('id').range(a,b))
  ]);
  if(results.some(r=>r.error))throw new PortalError('Your portal could not be loaded. Please try again.',503);
- const [clients,credits,bookings,exercises,homework,logs,connections,metrics,settings,monthlyPlans]=results.map(r=>r.data||[]);
- return reply({asOf:new Date().toISOString(),profile,clients:isAdmin?clients:[],credits,bookings,exercises,homework,logs,connections,metrics,youtubeChannel:settings.find(s=>s.key==='youtube_channel')?.value||'',monthlyPlans,wearablesReady:ready('WHOOP')||ready('OURA'),providerReady:{WHOOP:ready('WHOOP'),OURA:ready('OURA'),GARMIN:false},providers:['WHOOP','OURA','GARMIN']});
+ const [clients,credits,bookings,exercises,homework,logs,connections,metrics,settings,monthlyPlans,coachNotes]=results.map(r=>r.data||[]);
+ return reply({asOf:new Date().toISOString(),profile,clients:isAdmin?clients:[],coachNotes,credits,bookings,exercises,homework,logs,connections,metrics,youtubeChannel:settings.find(s=>s.key==='youtube_channel')?.value||'',monthlyPlans,wearablesReady:ready('WHOOP')||ready('OURA'),providerReady:{WHOOP:ready('WHOOP'),OURA:ready('OURA'),GARMIN:false},providers:['WHOOP','OURA','GARMIN']});
  }catch(error){return fail(error);}}
 export async function POST(request:Request){
  if(!sameOrigin(request))return reply({error:'Please use the CGP website.'},403);
@@ -29,6 +29,19 @@ export async function POST(request:Request){
    if(r.error)throw new Error('This homework update could not be saved.');return reply({ok:true});
   }
   if(profile.role!=='admin')throw new PortalError('Admin access required.',403);
+  if(b.action==='coach-note-save'){
+   const clientId=idValue(b.client_id),body=textValue(b.body,1,2000);
+   const client=await db.from('cgp_profiles').select('id').eq('id',clientId).eq('role','athlete').eq('active',true).maybeSingle();
+   if(client.error||!client.data)throw new PortalError('Choose an active client.',400);
+   const r=b.id?await db.from('cgp_coach_notes').update({body,updated_at:new Date().toISOString()}).eq('id',idValue(b.id)).eq('client_id',clientId).eq('active',true).select('*').maybeSingle():await db.from('cgp_coach_notes').insert({client_id:clientId,body}).select('*').single();
+   if(r.error||!r.data)throw new Error('Could not save the client note.');
+   return reply({ok:true,coachNote:r.data,message:'Note published to this client.'});
+  }
+  if(b.action==='coach-note-archive'){
+   const r=await db.from('cgp_coach_notes').update({active:false,updated_at:new Date().toISOString()}).eq('id',idValue(b.id)).eq('client_id',idValue(b.client_id)).eq('active',true).select('*').maybeSingle();
+   if(r.error||!r.data)throw new Error('Could not remove this note.');
+   return reply({ok:true,coachNote:r.data,message:'Note removed from client view.'});
+  }
   if(b.action==='client'){
    const name=textValue(b.name,2,100),email=textValue(b.email,5,254).toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error('Enter a valid email.');
    const r=await db.from('cgp_profiles').insert({name,email,role:'athlete'}).select('id').single();if(r.error)throw new Error(r.error.code==='23505'?'This client email already exists.':'Client could not be added.');return reply({ok:true,id:r.data.id});

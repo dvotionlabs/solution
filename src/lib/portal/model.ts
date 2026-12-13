@@ -15,7 +15,8 @@ export function orderHomework<T extends Pick<Homework,'id'|'sort_order'|'created
 export type HomeworkLog={id:string;homework_id:string;client_id:string;done_on:string};
 export type Connection={id:string;client_id:string;provider:string;status:'pending'|'connected'|'revoked'|'error';synced_at:string|null;consent_at:string};
 export type Metric={connection_id:string;day:string;kind:'daily'|'sleep';source_id:string;steps:number|null;sleep_seconds:number|null;hrv_rmssd:number|null;hrv_sdnn:number|null;resting_hr:number|null;measured_at:string;received_at:string};
-export type PortalData={asOf:string;profile:Profile;clients:Profile[];credits:Credit[];bookings:Booking[];exercises:Exercise[];homework:Homework[];logs:HomeworkLog[];connections:Connection[];metrics:Metric[];youtubeChannel:string;monthlyPlans:MonthlyPlan[];wearablesReady:boolean;providerReady:Record<'WHOOP'|'OURA'|'GARMIN',boolean>;providers:string[]};
+export type CoachNote={id:string;client_id:string;body:string;active:boolean;created_at:string;updated_at:string};
+export type PortalData={coachNotes?:CoachNote[];asOf:string;profile:Profile;clients:Profile[];credits:Credit[];bookings:Booking[];exercises:Exercise[];homework:Homework[];logs:HomeworkLog[];connections:Connection[];metrics:Metric[];youtubeChannel:string;monthlyPlans:MonthlyPlan[];wearablesReady:boolean;providerReady:Record<'WHOOP'|'OURA'|'GARMIN',boolean>;providers:string[]};
 export const providers=['GARMIN','WHOOP','OURA','FITBIT','POLAR','SUUNTO','WITHINGS'];
 export function londonDay(date=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);}
 export function sessionBalance(credits:Credit[],bookings:Booking[],today=londonDay()){

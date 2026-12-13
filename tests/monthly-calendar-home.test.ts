@@ -3,29 +3,22 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=(p:string)=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 
-test('Athlete home shows full homework first, daily steps and other metrics second, appointment third, compact sessions last',()=>{
+test('Athlete home is a compact single dashboard with full homework, private notes and expandable sessions',()=>{
  const page=read('src/components/portal/Athlete.tsx');
- const home=page.slice(page.lastIndexOf("return <>{header('Hello,"));
- const homework=home.indexOf('Your homework');
- const data=home.indexOf('Daily activity &amp; recovery');
- const appointment=home.indexOf('Your next session');
- const balance=home.indexOf('Session balance');
- assert.ok(homework>=0&&homework<data&&data<appointment&&appointment<balance);
- assert.ok(home.includes('<HomeworkGrid assignments={homework.filter(h=>h.active)}'));
- assert.ok(!home.includes('slice(0,2)'));
- assert.ok(home.includes('<Metrics metrics={metrics}/>'));
- assert.ok(home.includes('p-home-balance'));
- assert.ok(!home.includes('<Balance credits={credits} bookings={bookings}/>'));
- assert.ok(page.includes("b.client_id===id&&b.status!=='cancelled'"),'Deleted calendar appointments do not clutter an athlete diary');
+ assert.ok(page.includes('<HomeworkGrid assignments={homework.filter(h=>h.active)}'));
+ assert.ok(page.includes('<CoachNotes clientId={id}'));
+ assert.ok(page.includes('<CompactSessions'));
+ assert.ok(!page.includes('<Metrics'));
+ assert.ok(!page.includes('Session packs'));
+ assert.ok(page.includes("b.client_id===id&&b.status!=='cancelled'"));
 });
-test('Athlete navigation prioritises homework and wearable data over booking credits',()=>{
+test('Athletes have one compact dashboard and no wearable navigation',()=>{
  const portal=read('src/components/portal/Portal.tsx');
- assert.ok(portal.includes("['overview','homework','wearables','bookings']"));
- const metrics=read('src/components/portal/Shared.tsx');
- const cards=metrics.slice(metrics.indexOf('const cards=['));
- assert.ok(cards.indexOf("title:'Daily steps'")<cards.indexOf("title:'Sleep'"));
+ const single=portal.slice(portal.indexOf('if(!isAdmin)return'),portal.indexOf('const tabs='));
+ assert.ok(single.includes('cgp-athlete-shell'));
+ assert.ok(!single.includes('<nav'));
+ assert.ok(!single.includes('wearables'));
 });
-
 test('Each plan is 4 or 8 sessions, valid for exactly one London calendar month, and avoids double credits',()=>{
  const sql=read('db/cgp-monthly-allowances.sql');
  const api=read('src/app/api/portal/route.ts');

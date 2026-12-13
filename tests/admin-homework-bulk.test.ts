@@ -29,5 +29,5 @@ test('Admin-only styling and program navigation do not change the athlete contro
  assert.ok(portal.includes('isAdmin?" p-admin-workspace":""'));
  assert.ok(admin.includes("import './admin.css'"));
  assert.ok(!athlete.includes('admin.css'));
- assert.ok(portal.includes("['overview','homework','wearables','bookings']"));
+ assert.ok(portal.includes('if(!isAdmin)return <div className="portal-app cgp-athlete-shell"'));
 });
