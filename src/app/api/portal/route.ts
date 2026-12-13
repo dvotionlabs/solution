@@ -1,6 +1,6 @@
 import {fail,jsonBody,member,PortalError,reply} from '@/lib/portal/server';
 import {ready} from '@/lib/portal/direct-wearables';
-import {dateValue,idValue,uuid,londonDay,providers,textValue,timestamp,youtubeChannel,optionalYoutubeId} from '@/lib/portal/model';
+import {dateValue,idValue,uuid,londonDay,providers,textValue,timestamp,youtubeChannel,optionalYoutubeId,prepareHomeworkBatch} from '@/lib/portal/model';
 import {sameOrigin} from '@/lib/validation';
 import {rateLimited} from '@/lib/rate-limit';
 export async function GET(){try{
@@ -80,9 +80,33 @@ export async function POST(request:Request){
    if(r.error)throw new Error(r.error.message||'Written homework could not be assigned.');
    return reply({ok:true,id:r.data,message:'Written exercise created and assigned. No video required.'});
   }
+  if(b.action==='homework-bulk'){
+   // Only the admin path above can reach this write. Validate every recipient and exercise.
+   const {clientIds,exerciseIds,rows}=prepareHomeworkBatch(b);
+   const [clients,exercises]=await Promise.all([
+    db.from('cgp_profiles').select('id').in('id',clientIds).eq('role','athlete').eq('active',true),
+    db.from('cgp_exercises').select('id').in('id',exerciseIds).eq('active',true)
+   ]);
+   if(clients.error||exercises.error)throw new PortalError('Could not validate the assignment. Please try again.',503);
+   if(clients.data?.length!==clientIds.length||exercises.data?.length!==exerciseIds.length)throw new PortalError('A selected client or exercise is no longer active. Refresh before assigning.',400);
+   // Skip existing active exercises without updating or deleting their prescriptions.
+   const existing=new Set<string>();
+   for(let from=0;;from+=1000){
+    const r=await db.from('cgp_homework').select('client_id,exercise_id').in('client_id',clientIds).in('exercise_id',exerciseIds).eq('active',true).order('id').range(from,from+999);
+    if(r.error)throw new PortalError('Could not check existing homework.',503);
+    for(const h of r.data||[])existing.add(h.client_id+':'+h.exercise_id);
+    if(!r.data||r.data.length<1000)break;
+   }
+   const fresh=rows.filter(h=>!existing.has(h.client_id+':'+h.exercise_id));
+   // One atomic multi-row INSERT, with the existing per-client append-order trigger and RLS.
+   const r=fresh.length?await db.from('cgp_homework').insert(fresh).select('*'):{data:[],error:null};
+   if(r.error)throw new Error('Homework could not be assigned. No batch changes were saved.');
+   const skipped=rows.length-fresh.length;
+   return reply({ok:true,homework:r.data||[],added:fresh.length,skipped,message:`${fresh.length} assignments added. ${skipped} already assigned; left unchanged.`});
+  }
   if(b.action==='homework'){
    const row={client_id:idValue(b.client_id),exercise_id:idValue(b.exercise_id),prescription:textValue(b.prescription,1,500),coach_note:textValue(b.coach_note||'',0,2000),active:true};
-   const r=await db.from('cgp_homework').insert(row);if(r.error)throw new Error('Homework could not be assigned.');return reply({ok:true});
+   const r=await db.from('cgp_homework').insert(row).select('*');if(r.error)throw new Error('Homework could not be assigned.');return reply({ok:true,homework:r.data||[],message:'Homework assigned.'});
   }
   if(b.action==='homework-edit'){
    const id=idValue(b.id),clientId=idValue(b.client_id),exerciseId=idValue(b.exercise_id);
@@ -102,9 +126,9 @@ export async function POST(request:Request){
     coach_note:textValue(b.coach_note||'',0,2000),
    };
    const result=await db.from('cgp_homework').update(update)
-    .eq('id',id).eq('client_id',clientId).eq('active',true).select('id').maybeSingle();
+    .eq('id',id).eq('client_id',clientId).eq('active',true).select('*').maybeSingle();
    if(result.error||!result.data)throw new Error('Could not update the athlete assignment.');
-   return reply({ok:true,message:'Homework updated.'});
+   return reply({ok:true,homework:[result.data],message:'Homework updated.'});
   }
   if(b.action==='homework-reorder'){
    const client=idValue(b.client_id);
@@ -113,7 +137,7 @@ export async function POST(request:Request){
    if(r.error)throw new Error(r.error.message||'Could not save this client\'s exercise order.');
    return reply({ok:true,message:'Exercise order saved.',count:r.data});
   }
-  if(b.action==='archive-homework'){const r=await db.from('cgp_homework').update({active:false}).eq('id',idValue(b.id));if(r.error)throw new Error('Homework could not be updated.');return reply({ok:true});}
+  if(b.action==='archive-homework'){const r=await db.from('cgp_homework').update({active:false}).eq('id',idValue(b.id)).select('*');if(r.error)throw new Error('Homework could not be updated.');return reply({ok:true,homework:r.data||[],message:'Exercise removed from programme.'});}
   if(b.action==='channel'){const url=youtubeChannel(b.url);if(url===null)throw new Error('Use a YouTube channel link, such as youtube.com/@yourchannel.');const r=await db.from('cgp_portal_settings').update({value:url}).eq('key','youtube_channel');if(r.error)throw new Error('Channel could not be saved.');return reply({ok:true});}
   throw new Error('Unknown action.');
  }catch(error){return fail(error);}

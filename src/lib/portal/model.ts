@@ -65,3 +65,20 @@ export function idValue(value:unknown){if(!uuid(value))throw new Error('Choose a
 export function timestamp(value:unknown){const s=textValue(value,20,35);if(!/T.*(Z|[+-]\d{2}:\d{2})$/.test(s)||Number.isNaN(Date.parse(s)))throw new Error('Choose a valid date and time.');return new Date(s).toISOString();}
 export function londonInput(iso:string){const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(iso));const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;}
 export function londonToIso(value:string){if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value))throw new Error('Choose a valid London date and time.');const nominal=Date.parse(value+'Z');let time=nominal;for(let i=0;i<3;i++){const local=Date.parse(londonInput(new Date(time).toISOString())+'Z');time+=nominal-local;}const result=new Date(time).toISOString();if(londonInput(result)!==value)throw new Error('This time does not exist because the clocks change. Choose another time.');return result;}
+
+/** Validate a bounded admin assignment batch before any database write. */
+export function prepareHomeworkBatch(body:Record<string,unknown>){
+ if(!Array.isArray(body.client_ids)||body.client_ids.length<1||body.client_ids.length>25||
+    !Array.isArray(body.items)||body.items.length<1||body.items.length>20||
+    body.client_ids.length*body.items.length>200)throw new Error('Choose 1–25 clients, 1–20 exercises and at most 200 assignments.');
+ const clientIds=body.client_ids.map((id:unknown)=>idValue(id).toLowerCase()).sort();
+ const items=body.items.map((item:unknown)=>{
+  if(!item||typeof item!=='object'||Array.isArray(item))throw new Error('Invalid exercise assignment.');
+  const row=item as Record<string,unknown>;
+  return {exercise_id:idValue(row.exercise_id).toLowerCase(),prescription:textValue(row.prescription,1,500),coach_note:textValue(row.coach_note??'',0,2000)};
+ });
+ const exerciseIds=items.map(item=>item.exercise_id);
+ if(new Set(clientIds).size!==clientIds.length||new Set(exerciseIds).size!==exerciseIds.length)throw new Error('Remove duplicate selections.');
+ const rows=clientIds.flatMap(client_id=>items.map(item=>({client_id,...item,active:true})));
+ return {clientIds,exerciseIds,rows};
+}
