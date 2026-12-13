@@ -263,7 +263,7 @@ body:has(.portal-app) > .site-header,body:has(.portal-app) > .site-footer{displa
 .portal-app .cgp-coach-notes .p-button{min-height:33px;padding:6px 10px;font-size:12px}
 .portal-app .cgp-coach-notes details,.portal-app .cgp-sessions-compact details{border-top:1px solid var(--p-line)}
 .portal-app .cgp-coach-notes summary,.portal-app .cgp-sessions-compact summary,.portal-app .cgp-admin-account>summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;font-size:12px;font-weight:550;list-style:none}
-.portal-app .cgp-coach-notes summary{padding:8px 0}.portal-app summary::-webkit-details-marker{display:none}
+.portal-app .cgp-coach-notes summary{padding:8px 0}.portal-app .cgp-coach-notes summary::-webkit-details-marker,.portal-app .cgp-sessions-compact summary::-webkit-details-marker,.portal-app .cgp-admin-account summary::-webkit-details-marker{display:none}
 .portal-app .cgp-coach-notes summary:before,.portal-app .cgp-sessions-compact summary:before,.portal-app .cgp-admin-account>summary:before{content:'›';font-size:17px;font-weight:400;line-height:1;color:var(--p-muted)}
 .portal-app .cgp-coach-notes details[open]>summary:before,.portal-app .cgp-sessions-compact details[open]>summary:before,.portal-app .cgp-admin-account[open]>summary:before{content:'⌄'}
 .portal-app .cgp-coach-notes summary span,.portal-app .cgp-sessions-compact summary span{margin-left:auto;font-weight:400;color:var(--p-muted)}
@@ -285,3 +285,10 @@ body:has(.portal-app) > .site-header,body:has(.portal-app) > .site-footer{displa
 .p-admin-workspace .cgp-client-profile-side .cgp-note-heading{margin:0}
 @media(max-width:1050px){.portal-app .cgp-client-profile-grid{grid-template-columns:1fr}}
 @media(max-width:720px){.cgp-athlete-columns{grid-template-columns:1fr;gap:12px}.cgp-athlete-main{padding:14px 12px}.cgp-athlete-heading{margin-bottom:12px}.cgp-athlete-side{gap:10px}.cgp-athlete-top{padding:10px 14px}.cgp-athlete-top .p-brand{font-size:32px}.cgp-athlete-shell .p-hw-line-main{padding:7px;gap:6px}.cgp-athlete-shell .p-hw-line-title{font-size:13px}.cgp-athlete-footer{margin-top:15px}}
+
+.p-admin-workspace .cgp-admin-bookings-list{max-height:65dvh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:12px 16px}
+.p-admin-workspace .cgp-admin-bookings-list .p-booking{padding:10px 0;gap:12px}
+.p-admin-workspace .cgp-admin-bookings-list .p-date-block{padding:5px 3px;min-width:44px;width:44px}.p-admin-workspace .cgp-admin-bookings-list .p-date-block strong{font-size:19px}
+.p-admin-workspace .cgp-admin-bookings-list .p-booking-body h3{font-size:14px}.p-admin-workspace .cgp-admin-bookings-list .p-booking-body>p{font-size:12px;margin-top:2px}.p-admin-workspace .cgp-admin-bookings-list .p-booking-actions{margin-top:4px;gap:10px}
+.cgp-athlete-install .p-pwa-setup{margin:10px 0 0}
+.cgp-athlete-install .p-pwa-install{font-size:12px;padding:5px 9px;min-height:28px}
