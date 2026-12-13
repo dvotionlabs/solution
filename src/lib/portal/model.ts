@@ -83,3 +83,14 @@ export function prepareHomeworkBatch(body:Record<string,unknown>){
  const rows=clientIds.flatMap(client_id=>items.map(item=>({client_id,...item,active:true})));
  return {clientIds,exerciseIds,rows};
 }
+
+/** Rank actual programme assignments, including archived history. */
+export type PrescribedExercise={exercise:Exercise;count:number};
+export function mostPrescribedExercises(exercises:Exercise[],assignments:Pick<Homework,'exercise_id'>[],limit=8):PrescribedExercise[]{
+ const counts=new Map<string,number>();
+ for(const a of assignments)counts.set(a.exercise_id,(counts.get(a.exercise_id)||0)+1);
+ return exercises.filter(e=>e.active&&counts.has(e.id))
+  .map(exercise=>({exercise,count:counts.get(exercise.id)||0}))
+  .sort((a,b)=>b.count-a.count||a.exercise.title.localeCompare(b.exercise.title,'en-GB')||a.exercise.id.localeCompare(b.exercise.id))
+  .slice(0,Math.max(0,limit));
+}

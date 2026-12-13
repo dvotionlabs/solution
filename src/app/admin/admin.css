@@ -59,3 +59,39 @@
 .p-admin-workspace .cgp-switch-results button{border:1px solid var(--p-line);background:#f7faf6;color:var(--p-ink);padding:7px 10px;border-radius:7px;font-size:12px}
 .p-admin-workspace .cgp-switch-results button:hover{background:var(--p-lime)}
 .p-admin-workspace .cgp-switch-results button span{color:var(--p-muted);padding-left:5px}
+
+/* Coach-only shortcuts */
+.p-admin-workspace .cgp-most-prescribed{display:grid;gap:6px;padding:9px;border:1px solid var(--p-line);border-radius:8px;background:#f7faf6;min-width:0}
+.p-admin-workspace .cgp-library-frequent{margin:0 0 12px;padding:12px}
+.p-admin-workspace .cgp-frequent-heading{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;flex-wrap:wrap}
+.p-admin-workspace .cgp-frequent-heading small{font-size:10px;color:var(--p-muted);font-weight:400}
+.p-admin-workspace .cgp-frequent-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.p-admin-workspace .cgp-library-frequent .cgp-frequent-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.p-admin-workspace .cgp-frequent-choice{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;text-align:left;padding:7px;border:1px solid #dbe5d7;border-radius:6px;background:white;color:var(--p-ink);font-size:11px;line-height:1.25}
+.p-admin-workspace .cgp-frequent-choice span{overflow-wrap:anywhere;min-width:0}
+.p-admin-workspace .cgp-frequent-choice b{font-size:15px;color:#456344;line-height:1}
+.p-admin-workspace .cgp-frequent-choice small{color:var(--p-muted);font-size:10px;white-space:nowrap}
+.p-admin-workspace .cgp-frequent-choice[aria-pressed=true],.p-admin-workspace .cgp-frequent-choice:hover:not(:disabled){background:#e3efd8;border-color:#aac79e}
+.p-admin-workspace .cgp-copy-icon{display:inline-flex;align-items:center;justify-content:center}
+.p-admin-workspace .p-modal:has(.cgp-copy-form){max-width:560px}
+.p-admin-workspace .cgp-copy-form{display:grid;gap:12px;margin-top:12px}
+.p-admin-workspace .cgp-copy-source{background:#f2f6ef;border:1px solid var(--p-line);border-radius:8px;padding:10px;display:grid;gap:3px}
+.p-admin-workspace .cgp-copy-source strong{font-size:14px}
+.p-admin-workspace .cgp-copy-source small{color:var(--p-muted);font-size:12px}
+.p-admin-workspace .cgp-copy-form fieldset{margin:0;padding:0;border:0;min-width:0;display:grid;gap:8px}
+.p-admin-workspace .cgp-copy-label,.p-admin-workspace .cgp-copy-options label{display:grid;gap:4px;font-size:12px;font-weight:500}
+.p-admin-workspace .cgp-copy-form input:not([type=checkbox]),.p-admin-workspace .cgp-copy-form textarea{width:100%;min-width:0;border:1px solid var(--p-line);background:white;color:var(--p-ink);border-radius:7px;padding:8px;font-size:13px}
+.p-admin-workspace .cgp-copy-recipients{max-height:215px;overflow:auto;border:1px solid var(--p-line);border-radius:8px;padding:4px;display:grid;gap:2px;overscroll-behavior:contain}
+.p-admin-workspace .cgp-copy-recipient{display:flex;align-items:center;gap:8px;padding:7px;border-radius:5px;font-size:13px;cursor:pointer}
+.p-admin-workspace .cgp-copy-recipient:hover{background:#f0f5ed}
+.p-admin-workspace .cgp-copy-recipient input{accent-color:#456344;width:16px;height:16px;flex-shrink:0}
+.p-admin-workspace .cgp-copy-recipient small{margin-left:auto;font-size:10px;color:var(--p-muted)}
+.p-admin-workspace .cgp-copy-options{border-top:1px solid var(--p-line);padding-top:6px}
+.p-admin-workspace .cgp-copy-options summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;padding:5px 0}
+.p-admin-workspace .cgp-copy-options summary span{font-size:11px;color:var(--p-muted)}
+.p-admin-workspace .cgp-copy-options label{margin-top:8px}
+.p-admin-workspace .cgp-copy-options .p-link{font-size:11px}
+.p-admin-workspace .cgp-copy-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--p-line);padding-top:10px}
+.p-admin-workspace .cgp-copy-footer>span{font-size:12px;color:var(--p-muted);overflow-wrap:anywhere;min-width:0}
+@media(max-width:900px){.p-admin-workspace .cgp-library-frequent .cgp-frequent-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.p-admin-workspace .cgp-copy-footer{flex-wrap:wrap}.p-admin-workspace .cgp-copy-footer .p-button{width:100%}.p-admin-workspace .cgp-copy-icon{min-width:27px;padding:3px}.p-admin-workspace .cgp-frequent-choice{font-size:10px}}

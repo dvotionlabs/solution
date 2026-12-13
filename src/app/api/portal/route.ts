@@ -93,6 +93,36 @@ export async function POST(request:Request){
    if(r.error)throw new Error(r.error.message||'Written homework could not be assigned.');
    return reply({ok:true,id:r.data,message:'Written exercise created and assigned. No video required.'});
   }
+  if(b.action==='homework-copy'){
+   const sourceId=idValue(b.source_id);
+   if(!Array.isArray(b.client_ids)||!b.client_ids.length||b.client_ids.length>25)throw new Error('Select between 1 and 25 clients.');
+   const clientIds=b.client_ids.map((id:unknown)=>idValue(id).toLowerCase()).sort();
+   if(new Set(clientIds).size!==clientIds.length)throw new Error('Remove duplicate clients.');
+   const source=await db.from('cgp_homework').select('id,client_id,exercise_id').eq('id',sourceId).eq('active',true).maybeSingle();
+   if(source.error||!source.data)throw new PortalError('The source assignment is no longer available. Refresh the programme.',404);
+   const sourceRow=source.data;
+   if(clientIds.includes(sourceRow.client_id))throw new PortalError('Select another client.',400);
+   const [clients,exercise]=await Promise.all([
+    db.from('cgp_profiles').select('id').in('id',clientIds).eq('role','athlete').eq('active',true),
+    db.from('cgp_exercises').select('id,title,active').eq('id',sourceRow.exercise_id).maybeSingle()
+   ]);
+   if(clients.error||exercise.error)throw new PortalError('Could not verify the selected clients or exercise.',503);
+   if(clients.data?.length!==clientIds.length||!exercise.data)throw new PortalError('A selected client or exercise is unavailable.',400);
+   const exerciseTitle=exercise.data.title;
+   const title=textValue(b.title,2,120),prescription=textValue(b.prescription,1,500),coachNote=textValue(b.coach_note??'',0,2000);
+   const existing=new Set<string>();
+   for(let from=0;;from+=1000){
+    const r=await db.from('cgp_homework').select('client_id').in('client_id',clientIds).eq('exercise_id',sourceRow.exercise_id).eq('active',true).order('id').range(from,from+999);
+    if(r.error)throw new PortalError('Could not check existing assignments.',503);
+    for(const row of r.data||[])existing.add(row.client_id);
+    if(!r.data||r.data.length<1000)break;
+   }
+   const rows=clientIds.filter(id=>!existing.has(id)).map(client_id=>({client_id,exercise_id:sourceRow.exercise_id,title_override:title===exerciseTitle?null:title,prescription,coach_note:coachNote,active:true}));
+   const result=rows.length?await db.from('cgp_homework').insert(rows).select('*'):{data:[],error:null};
+   if(result.error)throw new Error('Could not copy the exercise. No assignments were changed.');
+   const skipped=clientIds.length-rows.length;
+   return reply({ok:true,homework:result.data||[],added:rows.length,skipped,message:rows.length?`Exercise copied to ${rows.length} client${rows.length===1?'':'s'}.${skipped?' '+skipped+' already assigned; left unchanged.':''}`:'Exercise already assigned; left unchanged.'});
+  }
   if(b.action==='homework-bulk'){
    // Only the admin path above can reach this write. Validate every recipient and exercise.
    const {clientIds,exerciseIds,rows}=prepareHomeworkBatch(b);

@@ -1,6 +1,6 @@
 'use client';
 import {useMemo,useRef,useState,type FormEvent} from 'react';
-import {searchExerciseChoices,type Exercise,type Profile,type Homework} from '@/lib/portal/model';
+import {searchExerciseChoices,mostPrescribedExercises,type Exercise,type Profile,type Homework} from '@/lib/portal/model';
 import {Modal} from './Shared';
 import type {Action} from './Portal';
 
@@ -36,6 +36,7 @@ export function BulkHomework({clients,exercises,assignments,initialClientId,acti
  const categories=useMemo(()=>[...new Set(library.map(e=>e.category))].sort(),[library]);
  const exerciseMatches=useMemo(()=>searchExerciseChoices(library,exerciseSearch).filter(e=>!category||e.category===category),[library,exerciseSearch,category]);
  const index=useMemo(()=>new Map(library.map(e=>[e.id,e])),[library]);
+ const frequent=useMemo(()=>mostPrescribedExercises(library,assignments),[library,assignments]);
  const selected=new Set(ids),draftIds=new Set(drafts.map(d=>d.exercise_id));
  const existing=new Set(assignments.filter(h=>h.active).map(h=>h.client_id+':'+h.exercise_id));
  const count=ids.length*drafts.length;
@@ -70,6 +71,7 @@ export function BulkHomework({clients,exercises,assignments,initialClientId,acti
      </section>
      <section className="cgp-bulk-pane">
       <div className="cgp-pane-title"><h3>2. Exercise library</h3><span>{drafts.length} added</span></div>
+      {!exerciseSearch.trim()&&!category&&frequent.length>0&&<div className="cgp-most-prescribed"><div className="cgp-frequent-heading"><strong>Most prescribed</strong><small>Quick pick</small></div><div className="cgp-frequent-grid">{frequent.map(({exercise,count})=><button type="button" key={exercise.id} className="cgp-frequent-choice" disabled={draftIds.has(exercise.id)||drafts.length>=20} title={exercise.title+' · '+count+' previous assignments'} onClick={()=>add(exercise)}><span>{exercise.title}</span><b aria-hidden="true">{draftIds.has(exercise.id)?'✓':'+'}</b></button>)}</div></div>}
       <input type="search" aria-label="Search exercise library" placeholder="Find exercises by name or category…" value={exerciseSearch} onChange={e=>setExerciseSearch(e.target.value)}/>
       <select aria-label="Exercise category" value={category} onChange={e=>setCategory(e.target.value)}><option value="">All categories</option>{categories.map(c=><option key={c}>{c}</option>)}</select>
       <div className="cgp-bulk-scroll" aria-label="Matching exercises">
@@ -94,6 +96,42 @@ export function BulkHomework({clients,exercises,assignments,initialClientId,acti
     <div><strong>{ids.length} clients × {drafts.length} exercises</strong><p className="cgp-subtext">{count>200?'Reduce the selection to 200 assignments or fewer.':`${count-already} new assignments · ${already} already assigned (estimated)`}</p></div>
     <button type="submit" className="p-button" disabled={saving||!ids.length||!drafts.length||count>200||drafts.some(d=>!d.prescription.trim())}>{saving?'Assigning…':'Assign exercises ↗'}</button>
    </div>
+  </form>
+ </Modal>;
+}
+
+export function CopyHomework({assignment,exercise,clients,assignments,action,onClose}:{assignment:Homework;exercise:Exercise;clients:Profile[];assignments:Homework[];action:Action;onClose:()=>void}){
+ const [query,setQuery]=useState(''),[ids,setIds]=useState<string[]>([]);
+ const [title,setTitle]=useState(assignment.title_override||exercise.title),[prescription,setPrescription]=useState(assignment.prescription),[note,setNote]=useState('');
+ const [saving,setSaving]=useState(false),[error,setError]=useState('');
+ const lock=useRef(false);
+ const assigned=new Set(assignments.filter(h=>h.active&&h.exercise_id===exercise.id).map(h=>h.client_id));
+ const recipients=clients.filter(c=>c.active&&c.role==='athlete'&&c.id!==assignment.client_id).sort((a,b)=>a.name.localeCompare(b.name));
+ const visible=recipients.filter(c=>c.name.toLowerCase().includes(query.trim().toLowerCase()));
+ const selected=recipients.filter(c=>ids.includes(c.id));
+ async function submit(e:FormEvent<HTMLFormElement>){
+  e.preventDefault();if(lock.current||!ids.length)return;
+  lock.current=true;setSaving(true);setError('');
+  try{await action({action:'homework-copy',source_id:assignment.id,client_ids:ids,title:title.trim(),prescription:prescription.trim(),coach_note:note.trim()});onClose();}
+  catch(e){setError(e instanceof Error?e.message:'Exercise could not be copied.');}
+  finally{lock.current=false;setSaving(false);}
+ }
+ return <Modal title="Copy exercise" onClose={()=>{if(!lock.current)onClose();}}>
+  <form className="cgp-copy-form" onSubmit={submit}>
+   <div className="cgp-copy-source"><strong>{assignment.title_override||exercise.title}</strong><small>{assignment.prescription} · from {clients.find(c=>c.id===assignment.client_id)?.name||'original programme'}</small></div>
+   <fieldset disabled={saving}>
+    <label className="cgp-copy-label">Copy to<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find client…" autoComplete="off"/></label>
+    <div className="cgp-copy-recipients" aria-label="Choose destination clients">{visible.length?visible.map(c=><label key={c.id} className="cgp-copy-recipient"><input type="checkbox" checked={ids.includes(c.id)} disabled={assigned.has(c.id)||(!ids.includes(c.id)&&ids.length>=25)} onChange={()=>setIds(old=>old.includes(c.id)?old.filter(id=>id!==c.id):[...old,c.id])}/><span>{c.name}</span>{assigned.has(c.id)&&<small>Already in plan</small>}</label>):<p className="p-muted p-small">No matching active clients.</p>}</div>
+    <details className="cgp-copy-options"><summary>Adjust prescription or notes <span>Optional</span></summary>
+     <label>Exercise name<input required minLength={2} maxLength={120} value={title} onChange={e=>setTitle(e.target.value)}/></label>
+     <label>Sets / reps / frequency<input required maxLength={500} value={prescription} onChange={e=>setPrescription(e.target.value)}/></label>
+     <label>Notes for the receiving client<textarea maxLength={2000} rows={2} value={note} onChange={e=>setNote(e.target.value)} placeholder="Optional individual instructions"/></label>
+     {assignment.coach_note&&<button type="button" className="p-link" onClick={()=>setNote(assignment.coach_note)}>Use original coaching note (review before copying)</button>}
+    </details>
+   </fieldset>
+   <p className="cgp-subtext">Copies the exercise and prescription; original client-specific notes are excluded unless you choose to include them. Existing assignments remain unchanged.</p>
+   {error&&<p className="p-error" role="alert">{error}</p>}
+   <div className="cgp-copy-footer"><span>{selected.length?selected.map(c=>c.name).join(', '):'Select a client'}</span><button className="p-button" type="submit" disabled={saving||!ids.length||title.trim().length<2||!prescription.trim()}>{saving?'Copying…':ids.length>1?`Copy to ${ids.length} clients`:'Copy exercise'}</button></div>
   </form>
  </Modal>;
 }
