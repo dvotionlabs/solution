@@ -51,8 +51,8 @@ export const dvotionPlans: readonly DvotionPlan[] = [
 ];
 // Private introductory offers are never displayed in the public catalogue.
 export const privateDvotionPlans: readonly DvotionPlan[] = [
-  { id: 'dvotion-private-intro-2m-dd4', kind: 'monthly', source: 'dvotion-website', serviceName: 'Elite 1-to-1 personal training — two-month introduction', dvotionSlug: 'private-intro-2m-dd4', returnPath: '/portal', amount: 48000, label: '1 session per week · 2 monthly payments', sessionsPerWeek: 1, sessionsPerMonth: 4, perSession: 12000, privateCheckout: true, paymentCount: 2 },
-  { id: 'dvotion-private-intro-2m-dd8', kind: 'monthly', source: 'dvotion-website', serviceName: 'Elite 1-to-1 personal training — two-month introduction', dvotionSlug: 'private-intro-2m-dd8', returnPath: '/portal', amount: 92800, label: '2 sessions per week · 2 monthly payments', sessionsPerWeek: 2, sessionsPerMonth: 8, perSession: 11600, privateCheckout: true, paymentCount: 2 },
+  { id: 'dvotion-private-intro-2m-dd4', kind: 'monthly', source: 'dvotion-website', serviceName: 'Personal training & performance coaching — two-month introduction', dvotionSlug: 'private-intro-2m-dd4', returnPath: '/portal', amount: 48000, label: '1 session per week · 2 monthly payments', sessionsPerWeek: 1, sessionsPerMonth: 4, perSession: 12000, privateCheckout: true, paymentCount: 2 },
+  { id: 'dvotion-private-intro-2m-dd8', kind: 'monthly', source: 'dvotion-website', serviceName: 'Personal training & performance coaching — two-month introduction', dvotionSlug: 'private-intro-2m-dd8', returnPath: '/portal', amount: 92800, label: '2 sessions per week · 2 monthly payments', sessionsPerWeek: 2, sessionsPerMonth: 8, perSession: 11600, privateCheckout: true, paymentCount: 2 },
 ];
 export function getDvotionPlan(id: unknown): DvotionPlan | undefined {
   return typeof id === 'string' ? [...dvotionPlans, ...privateDvotionPlans].find(p => p.id === id) : undefined;
