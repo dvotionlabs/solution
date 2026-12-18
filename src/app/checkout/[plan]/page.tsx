@@ -7,6 +7,7 @@ export const dynamic = 'force-dynamic';
 export default async function Checkout({ params }: { params: Promise<{ plan: string }> }) {
   const { plan: id } = await params;
   const dvotion = getDvotionPlan(id);
+  if (dvotion?.privateCheckout) permanentRedirect('https://dvotionlabs.com/portal');
   if (dvotion?.retired) permanentRedirect('https://dvotionlabs.com/book?enquire=coaching');
   const cgpPlan = getPlan(id);
   const plan = dvotion ?? cgpPlan;

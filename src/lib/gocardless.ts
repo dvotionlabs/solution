@@ -47,7 +47,7 @@ export function subscriptionForBillingRequest(billing:BillingRequest){
  if(billing.status!=='fulfilled'||!plan||plan.kind!=='monthly'||billing.metadata?.source!==source||billing.metadata?.amount!==String(plan.amount)||!mandate||!/^MD[A-Z0-9]+$/.test(mandate))return null;
  if(dvotion&&billing.metadata?.dvotion_service!==plan.dvotionSlug)return null;
  const name=dvotion?`CG Performance | DVOTION | ${plan.serviceName} | ${plan.label}`:`CG Performance | ${plan.coaching} | ${plan.label}`;
- return {amount:plan.amount,currency:'GBP',name,interval_unit:'monthly',interval:1,links:{mandate},metadata:{source,plan_id:plan.id,billing_request:billing.id,...(dvotion?{dvotion_service:plan.dvotionSlug}:{})}};
+ return {amount:plan.amount,currency:'GBP',name,interval_unit:'monthly',interval:1,...(dvotion&&plan.privateCheckout&&plan.paymentCount===2?{count:2}:{}),links:{mandate},metadata:{source,plan_id:plan.id,billing_request:billing.id,...(dvotion?{dvotion_service:plan.dvotionSlug}:{})}};
 }
 export async function ensureSubscription(billing:BillingRequest){
  const subscriptions=subscriptionForBillingRequest(billing);if(!subscriptions)return null;

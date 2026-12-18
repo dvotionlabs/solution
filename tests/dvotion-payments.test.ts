@@ -108,3 +108,15 @@ test('online performance is separate from endurance and keeps older two-coach ag
  })?.amount,28500);
  assert(dvotionPlans.filter(p=>!p.retired).every(p=>!p.id.includes('movement-dd8')&&!p.id.includes('movement-dd12')));
 });
+
+test('private introductory agreements are not advertised and stop after two discounted payments',()=>{
+ for(const [id,amount] of [['dvotion-private-intro-2m-dd4',48000],['dvotion-private-intro-2m-dd8',92800]] as const){
+  const plan=getDvotionPlan(id)!;
+  assert.equal(plan.privateCheckout,true); assert.equal(plan.paymentCount,2); assert.equal(plan.amount,amount);
+  assert(!dvotionPlans.some(p=>p.id===id));
+  const request=billingRequestPayload(plan);
+  const subscription=subscriptionForBillingRequest({id:'BRQ123',status:'fulfilled',metadata:request.metadata,mandate_request:{links:{mandate:'MD123'}}})!;
+  assert.equal(subscription.amount,amount); assert.equal(subscription.count,2); assert.equal(subscription.interval,1); assert.equal(subscription.interval_unit,'monthly');
+  assert.equal(subscriptionForBillingRequest({id:'BRQ123',status:'fulfilled',metadata:{...request.metadata,amount:'100'},mandate_request:{links:{mandate:'MD123'}}}),null);
+ }
+});
