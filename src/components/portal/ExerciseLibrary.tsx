@@ -1,11 +1,11 @@
 'use client';
 import {useState} from 'react';
-import type {Exercise} from '@/lib/portal/model';
+import type {Exercise,PrescribedExercise} from '@/lib/portal/model';
 import {Empty,Modal} from './Shared';
 
 const PAGE_SIZE=24;
 
-export default function ExerciseLibrary({exercises,onEdit}:{exercises:Exercise[];onEdit?:(exercise:Exercise)=>void}){
+export default function ExerciseLibrary({exercises,frequent=[],onEdit}:{exercises:Exercise[];frequent?:PrescribedExercise[];onEdit?:(exercise:Exercise)=>void}){
  const [search,setSearch]=useState('');
  const [category,setCategory]=useState('');
  const [shown,setShown]=useState(PAGE_SIZE);
@@ -18,6 +18,7 @@ export default function ExerciseLibrary({exercises,onEdit}:{exercises:Exercise[]
  function searchChanged(value:string){setSearch(value);setShown(PAGE_SIZE);}
  function categoryChanged(value:string){setCategory(value);setShown(PAGE_SIZE);}
  return <>
+  {!search.trim()&&!category&&frequent.length>0&&<section className="cgp-most-prescribed cgp-library-frequent"><div className="cgp-frequent-heading"><strong>Most prescribed</strong><small>Based on programme assignments</small></div><div className="cgp-frequent-grid">{frequent.map(({exercise,count})=><button type="button" key={exercise.id} className="cgp-frequent-choice" onClick={()=>setSelected(exercise)}><span>{exercise.title}</span><small>{count}×</small></button>)}</div></section>}
   <div className="p-section-head" style={{flexWrap:'wrap',alignItems:'stretch'}}>
    <label className="p-search" style={{flex:'1 1 260px',margin:0}}>
     <span className="p-sr-only">Search exercises</span>
@@ -57,3 +58,4 @@ export default function ExerciseLibrary({exercises,onEdit}:{exercises:Exercise[]
   </Modal>}
  </>;
 }
+

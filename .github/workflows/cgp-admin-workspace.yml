@@ -1,0 +1,32 @@
+name: Verify CGP admin workspace
+on:
+  push:
+    branches: [main, feature/cgp-admin-programme-workspace]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/components/portal/**'
+      - 'src/app/admin/**'
+      - 'src/app/api/portal/**'
+      - 'src/lib/portal/**'
+      - 'tests/admin-homework-bulk.test.ts'
+      - 'tests/admin-responsive.test.ts'
+permissions:
+  contents: read
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: build-only-example-key
+

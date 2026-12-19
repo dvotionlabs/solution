@@ -15,7 +15,8 @@ export function orderHomework<T extends Pick<Homework,'id'|'sort_order'|'created
 export type HomeworkLog={id:string;homework_id:string;client_id:string;done_on:string};
 export type Connection={id:string;client_id:string;provider:string;status:'pending'|'connected'|'revoked'|'error';synced_at:string|null;consent_at:string};
 export type Metric={connection_id:string;day:string;kind:'daily'|'sleep';source_id:string;steps:number|null;sleep_seconds:number|null;hrv_rmssd:number|null;hrv_sdnn:number|null;resting_hr:number|null;measured_at:string;received_at:string};
-export type PortalData={asOf:string;profile:Profile;clients:Profile[];credits:Credit[];bookings:Booking[];exercises:Exercise[];homework:Homework[];logs:HomeworkLog[];connections:Connection[];metrics:Metric[];youtubeChannel:string;monthlyPlans:MonthlyPlan[];wearablesReady:boolean;providerReady:Record<'WHOOP'|'OURA'|'GARMIN',boolean>;providers:string[]};
+export type CoachNote={id:string;client_id:string;body:string;active:boolean;created_at:string;updated_at:string};
+export type PortalData={coachNotes?:CoachNote[];asOf:string;profile:Profile;clients:Profile[];credits:Credit[];bookings:Booking[];exercises:Exercise[];homework:Homework[];logs:HomeworkLog[];connections:Connection[];metrics:Metric[];youtubeChannel:string;monthlyPlans:MonthlyPlan[];wearablesReady:boolean;providerReady:Record<'WHOOP'|'OURA'|'GARMIN',boolean>;providers:string[]};
 export const providers=['GARMIN','WHOOP','OURA','FITBIT','POLAR','SUUNTO','WITHINGS'];
 export function londonDay(date=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);}
 export function sessionBalance(credits:Credit[],bookings:Booking[],today=londonDay()){
@@ -65,3 +66,32 @@ export function idValue(value:unknown){if(!uuid(value))throw new Error('Choose a
 export function timestamp(value:unknown){const s=textValue(value,20,35);if(!/T.*(Z|[+-]\d{2}:\d{2})$/.test(s)||Number.isNaN(Date.parse(s)))throw new Error('Choose a valid date and time.');return new Date(s).toISOString();}
 export function londonInput(iso:string){const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(iso));const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;}
 export function londonToIso(value:string){if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value))throw new Error('Choose a valid London date and time.');const nominal=Date.parse(value+'Z');let time=nominal;for(let i=0;i<3;i++){const local=Date.parse(londonInput(new Date(time).toISOString())+'Z');time+=nominal-local;}const result=new Date(time).toISOString();if(londonInput(result)!==value)throw new Error('This time does not exist because the clocks change. Choose another time.');return result;}
+
+/** Validate a bounded admin assignment batch before any database write. */
+export function prepareHomeworkBatch(body:Record<string,unknown>){
+ if(!Array.isArray(body.client_ids)||body.client_ids.length<1||body.client_ids.length>25||
+    !Array.isArray(body.items)||body.items.length<1||body.items.length>20||
+    body.client_ids.length*body.items.length>200)throw new Error('Choose 1–25 clients, 1–20 exercises and at most 200 assignments.');
+ const clientIds=body.client_ids.map((id:unknown)=>idValue(id).toLowerCase()).sort();
+ const items=body.items.map((item:unknown)=>{
+  if(!item||typeof item!=='object'||Array.isArray(item))throw new Error('Invalid exercise assignment.');
+  const row=item as Record<string,unknown>;
+  return {exercise_id:idValue(row.exercise_id).toLowerCase(),prescription:textValue(row.prescription,1,500),coach_note:textValue(row.coach_note??'',0,2000)};
+ });
+ const exerciseIds=items.map(item=>item.exercise_id);
+ if(new Set(clientIds).size!==clientIds.length||new Set(exerciseIds).size!==exerciseIds.length)throw new Error('Remove duplicate selections.');
+ const rows=clientIds.flatMap(client_id=>items.map(item=>({client_id,...item,active:true})));
+ return {clientIds,exerciseIds,rows};
+}
+
+/** Rank actual programme assignments, including archived history. */
+export type PrescribedExercise={exercise:Exercise;count:number};
+export function mostPrescribedExercises(exercises:Exercise[],assignments:Pick<Homework,'exercise_id'>[],limit=8):PrescribedExercise[]{
+ const counts=new Map<string,number>();
+ for(const a of assignments)counts.set(a.exercise_id,(counts.get(a.exercise_id)||0)+1);
+ return exercises.filter(e=>e.active&&counts.has(e.id))
+  .map(exercise=>({exercise,count:counts.get(exercise.id)||0}))
+  .sort((a,b)=>b.count-a.count||a.exercise.title.localeCompare(b.exercise.title,'en-GB')||a.exercise.id.localeCompare(b.exercise.id))
+  .slice(0,Math.max(0,limit));
+}
+
