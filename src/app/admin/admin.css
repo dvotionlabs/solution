@@ -95,3 +95,40 @@
 .p-admin-workspace .cgp-copy-footer>span{font-size:12px;color:var(--p-muted);overflow-wrap:anywhere;min-width:0}
 @media(max-width:900px){.p-admin-workspace .cgp-library-frequent .cgp-frequent-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.p-admin-workspace .cgp-copy-footer{flex-wrap:wrap}.p-admin-workspace .cgp-copy-footer .p-button{width:100%}.p-admin-workspace .cgp-copy-icon{min-width:27px;padding:3px}.p-admin-workspace .cgp-frequent-choice{font-size:10px}}
+
+
+/* The desktop columns remain unchanged. On narrow coach screens, expose the
+   same sections through persistent controls rather than stacking long lists. */
+.p-admin-workspace .cgp-section-anchor,.p-admin-workspace .cgp-client-section-nav{display:none}
+.p-admin-workspace .cgp-client-sessions{display:grid;gap:12px;min-width:0}
+@media(max-width:1050px){
+ .p-admin-workspace .cgp-client-switch{position:relative;top:auto}
+ .p-admin-workspace .cgp-section-anchor{display:block;height:0}
+ .p-admin-workspace .cgp-client-section-nav{position:sticky;top:0;z-index:11;display:flex;gap:4px;padding:5px;margin:0 0 12px;background:#fff;border:1px solid var(--p-line);border-radius:10px;box-shadow:0 2px 8px #2137250d;min-width:0}
+ .p-admin-workspace .cgp-client-section-nav button{flex:1;min-width:0;min-height:44px;padding:6px 3px;border:0;border-radius:7px;background:transparent;font-size:12px;line-height:1.2;font-weight:500;color:var(--p-muted)}
+ .p-admin-workspace .cgp-client-section-nav button[aria-pressed=true]{color:var(--p-ink);background:var(--p-lime);font-weight:600}
+ .p-admin-workspace .cgp-client-profile-grid[data-active-panel]{grid-template-columns:minmax(0,1fr);gap:0}
+ .p-admin-workspace .cgp-client-profile-grid[data-active-panel] .cgp-client-profile-side{display:contents}
+ .p-admin-workspace .cgp-client-profile-grid[data-active-panel="homework"] [data-client-panel]:not([data-client-panel="homework"]),
+ .p-admin-workspace .cgp-client-profile-grid[data-active-panel="notes"] [data-client-panel]:not([data-client-panel="notes"]),
+ .p-admin-workspace .cgp-client-profile-grid[data-active-panel="sessions"] [data-client-panel]:not([data-client-panel="sessions"]),
+ .p-admin-workspace .cgp-client-profile-grid[data-active-panel="settings"] [data-client-panel]:not([data-client-panel="settings"]){display:none}
+ .p-admin-workspace .cgp-session-scroll,.p-admin-workspace .cgp-note-scroll{max-height:min(250px,42dvh);overscroll-behavior-y:auto}
+ .p-admin-workspace .cgp-admin-bookings-list{max-height:60dvh;overscroll-behavior-y:auto}
+}
+@media(max-width:760px){
+ .p-admin-workspace .p-mobile-top{padding:10px 0;margin-bottom:14px;gap:10px}
+ .p-admin-workspace .p-main{min-width:0;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+ .p-admin-workspace .p-sidebar nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));overflow:visible;padding-left:4px;padding-right:4px}
+ .p-admin-workspace .p-sidebar nav button{min-width:0;min-height:50px;gap:4px;line-height:1.15;padding:5px 0;font-size:clamp(9px,2.5vw,10px)}
+ .p-admin-workspace .cgp-session-line select,.p-admin-workspace .cgp-session-edit{min-height:40px}
+ .p-admin-workspace .cgp-sessions-compact summary,.p-admin-workspace .cgp-coach-notes summary,.p-admin-workspace .cgp-admin-account>summary{min-height:44px}
+ .p-admin-workspace .cgp-client-switch{margin-bottom:12px}
+ .p-admin-workspace .p-page-heading{margin-bottom:14px}
+}
+@media(max-width:760px){
+ .p-admin-workspace .p-page-heading:has(+ .cgp-section-anchor)>.p-kicker{display:none}
+ .p-admin-workspace .p-page-heading:has(+ .cgp-section-anchor) h1{font-size:28px}
+ .p-admin-workspace .p-back{margin-bottom:8px}
+ .p-admin-workspace .cgp-client-switch{padding:9px 10px}
+}
