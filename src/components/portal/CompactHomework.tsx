@@ -1,7 +1,7 @@
 'use client';
 
 import {useState,type FormEvent} from 'react';
-import {type Exercise,type Homework,type HomeworkLog,londonDay,orderHomework} from '@/lib/portal/model';
+import {type Exercise,type Homework,type HomeworkLog,type PrescribedExercise,londonDay,orderHomework} from '@/lib/portal/model';
 import {Empty,Modal} from './Shared';
 import HomeworkQuickAdd from './HomeworkQuickAdd';
 
@@ -10,6 +10,8 @@ type Props={
  assignments:Homework[];
  exercises:Exercise[];
  logs:HomeworkLog[];
+ frequent?:PrescribedExercise[];
+ onCopy?:(assignment:Homework,exercise:Exercise)=>void;
  onDone?:(id:string,done:boolean)=>void;
  onArchive?:(id:string)=>void;
  onReorder?:(orderedIds:string[])=>Promise<void>;
@@ -75,7 +77,7 @@ function InlineEditor({
  * Coaches can create, edit, archive, move by arrows, or drag to reorder.
  */
 export default function HomeworkGrid({
- assignments,exercises,logs,onDone,onArchive,onReorder,onAdd,onUpdate
+ assignments,exercises,logs,frequent,onCopy,onDone,onArchive,onReorder,onAdd,onUpdate
 }:Props){
  const [selectedId,setSelectedId]=useState<string|null>(null);
  const [editingId,setEditingId]=useState<string|null>(null);
@@ -116,7 +118,7 @@ export default function HomeworkGrid({
     <p role="status"><strong>{items.length}</strong> {items.length===1?'exercise':'exercises'} <span aria-hidden="true">·</span> {completed} done today</p>
     {onAdd&&<button type="button" className="p-hw-add-button" aria-expanded={adding} onClick={()=>{setAdding(v=>!v);setEditingId(null);}}>{adding?'Close ×':'+ Add exercise'}</button>}
    </div>
-   {onAdd&&adding&&<HomeworkQuickAdd exercises={exercises} onAdd={onAdd} onClose={()=>setAdding(false)}/>}
+   {onAdd&&adding&&<HomeworkQuickAdd exercises={exercises} frequent={frequent} onAdd={onAdd} onClose={()=>setAdding(false)}/>}
    {orderError&&<p className="p-hw-error" role="alert">{orderError}</p>}
    {!items.length?<Empty title="No homework assigned yet">Add an exercise from the library or write one without a video.</Empty>:
    <div className="p-hw-list-rows" role="list">
@@ -157,6 +159,7 @@ export default function HomeworkGrid({
          onClick={()=>setSelectedId(assignment.id)} title={'Watch '+title}
          aria-label={'Watch video for '+title}>▶</button>}
         {onDone?null:done?<span className="p-hw-line-done">✓ Done</span>:null}
+        {onCopy&&<button type="button" className="p-hw-icon-action cgp-copy-icon" title={'Copy '+title+' to another client'} aria-label={'Copy '+title+' to another client'} onClick={()=>onCopy(assignment,exercise)}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>}
         {onUpdate&&<button type="button" className={'p-hw-icon-action'+(editing?' is-active':'')}
          onClick={()=>{setEditingId(editing?null:assignment.id);setAdding(false);}}
          title={'Edit '+title} aria-label={'Edit '+title} aria-expanded={editing}>✎</button>}
@@ -195,6 +198,7 @@ export default function HomeworkGrid({
     {selected.assignment.coach_note&&<div className="p-hw-dialog-block"><h3>Your coach's note</h3>
      <p className="p-multiline">{selected.assignment.coach_note}</p></div>}
     <div className="p-hw-dialog-footer">
+     {onCopy&&<button type="button" className="p-button p-secondary" onClick={()=>{setSelectedId(null);onCopy(selected.assignment,selected.exercise);}}>Copy to client ↗</button>}
      {selected.exercise.youtube_id&&<a className="p-link"
       href={'https://www.youtube.com/watch?v='+selected.exercise.youtube_id}
       target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a>}

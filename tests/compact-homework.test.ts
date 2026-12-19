@@ -10,7 +10,7 @@ test('Athletes and coaches use the same concise programme list including athlete
  assert.match(admin,/import HomeworkGrid from '\.\/CompactHomework'/);
  assert.match(athlete,/import HomeworkGrid from '\.\/CompactHomework'/);
  assert.ok(admin.includes('<HomeworkGrid key={client.id} assignments={data.homework.filter'));
- assert.ok(athlete.includes('<HomeworkGrid assignments={homework}'));
+ assert.ok(athlete.includes('<HomeworkGrid assignments={homework.filter(h=>h.active)}'));
  assert.ok(athlete.includes('homework.filter(h=>h.active)}'), 'The athlete homepage now shows the full programme, not just two exercises');
 });
 

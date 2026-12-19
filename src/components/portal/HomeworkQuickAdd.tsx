@@ -1,12 +1,12 @@
 'use client';
 
 import {useRef,useState,type FormEvent} from 'react';
-import type {Exercise} from '@/lib/portal/model';
+import type {Exercise,PrescribedExercise} from '@/lib/portal/model';
 import HomeworkExercisePicker from './HomeworkExercisePicker';
 
 export default function HomeworkQuickAdd({
- exercises,onAdd,onClose
-}:{exercises:Exercise[];onAdd:(body:Record<string,unknown>)=>Promise<void>;onClose:()=>void}){
+ exercises,frequent,onAdd,onClose
+}:{exercises:Exercise[];frequent?:PrescribedExercise[];onAdd:(body:Record<string,unknown>)=>Promise<void>;onClose:()=>void}){
  const [mode,setMode]=useState<'library'|'new'>('library');
  const [saving,setSaving]=useState(false);
  const [error,setError]=useState('');
@@ -39,7 +39,7 @@ export default function HomeworkQuickAdd({
    <button type="button" aria-pressed={mode==='new'} onClick={()=>{setMode('new');setError('');}} disabled={saving}>Write new · No video</button>
   </div>
   {mode==='library'
-   ?<HomeworkExercisePicker key={'picker-'+added} exercises={exercises}/>
+   ?<HomeworkExercisePicker key={'picker-'+added} exercises={exercises} frequent={frequent}/>
    :<div className="p-hw-fields">
      <label>Exercise name <input name="new_title" placeholder="e.g. Single-leg calf raise" minLength={2} maxLength={120} required/></label>
      <label>Category <input name="new_category" defaultValue="Movement" maxLength={60} required/></label>

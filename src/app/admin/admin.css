@@ -1,0 +1,134 @@
+/* Coach workspace only. Athlete portal, manifest and service worker are unchanged. */
+.p-admin-workspace{--p-bg:#f2f4f1;--p-paper:#fff;--p-ink:#202b24;--p-muted:#617068;--p-line:#dce3dc;--p-lime:#dbecc6;font-size:14px;line-height:1.5}
+.p-admin-workspace .p-sidebar{background:#fff;padding:26px 18px 20px;width:218px}
+.p-admin-workspace .p-sidebar nav{gap:3px}
+.p-admin-workspace .p-sidebar nav button{min-height:43px;border-radius:9px;padding:10px 12px;transition:background .12s}
+.p-admin-workspace .p-workspace-label{margin:13px 0 25px}
+.p-admin-workspace .p-main{margin-left:218px;padding:32px clamp(22px,3vw,48px) 0;max-width:1700px}
+.p-admin-workspace h1{font-size:clamp(30px,3.2vw,43px);font-weight:550;letter-spacing:-1.35px}
+.p-admin-workspace .p-page-heading{margin-bottom:22px}
+.p-admin-workspace .p-page-heading>.p-kicker{margin-bottom:10px}
+.p-admin-workspace .p-section-head{margin:24px 0 12px;flex-wrap:wrap}
+.p-admin-workspace .p-panel{padding:20px;border-radius:12px}
+.p-admin-workspace .p-button{min-height:42px;padding:9px 14px;border-radius:8px;transition:background .12s}
+.p-admin-workspace .p-heading-actions{flex-wrap:wrap}
+.p-admin-workspace .p-hw-list{border-radius:12px}
+.p-admin-workspace .p-hw-line-main{min-height:52px}
+.p-admin-workspace .p-client-row:hover,.p-admin-workspace .p-hw-line:hover{background:#f7faf6}
+.p-admin-workspace .cgp-client-switch{position:sticky;top:0;z-index:12;background:#fff;border:1px solid var(--p-line);box-shadow:0 3px 12px #2137250b;border-radius:12px;padding:12px 14px;margin:0 0 18px}
+.p-admin-workspace .cgp-switch-heading,.p-admin-workspace .cgp-pane-title,.p-admin-workspace .cgp-programme-heading,.p-admin-workspace .cgp-bulk-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.p-admin-workspace .cgp-switch-heading{font-size:12px;margin-bottom:7px}
+.p-admin-workspace .cgp-switch-heading span,.p-admin-workspace .cgp-pane-title span,.p-admin-workspace .cgp-subtext{font-size:12px;color:var(--p-muted)}
+.p-admin-workspace .cgp-switch-controls{display:grid;grid-template-columns:minmax(120px,1fr) minmax(150px,2fr) auto;gap:8px}
+.p-admin-workspace .cgp-switch-controls input,.p-admin-workspace .cgp-switch-controls select,.p-admin-workspace .cgp-bulk input:not([type=checkbox]),.p-admin-workspace .cgp-bulk select{width:100%;min-width:0;min-height:39px;border:1px solid var(--p-line);border-radius:7px;padding:8px 10px;background:white;color:var(--p-ink)}
+.p-admin-workspace .cgp-stepper,.p-admin-workspace .cgp-inline-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.p-admin-workspace .cgp-stepper button,.p-admin-workspace .cgp-remove{border:1px solid var(--p-line);border-radius:7px;min-width:39px;min-height:39px;background:white;color:var(--p-ink)}
+.p-admin-workspace .cgp-stepper button:hover:not(:disabled),.p-admin-workspace .cgp-remove:hover{background:#e9f1e4}
+.p-admin-workspace .cgp-programme-heading{margin:22px 0 12px}
+.p-admin-workspace .p-modal:has(.cgp-bulk){width:min(1040px,calc(100vw - 28px));max-width:1040px;max-height:92dvh;padding:22px;overflow:auto}
+.p-admin-workspace .cgp-bulk{display:grid;gap:16px;margin-top:12px}
+.p-admin-workspace .cgp-bulk-fields{min-width:0;border:0;padding:0;margin:0;display:grid;gap:14px}
+.p-admin-workspace .cgp-bulk-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px}
+.p-admin-workspace .cgp-bulk-pane,.p-admin-workspace .cgp-draft{border:1px solid var(--p-line);padding:13px;border-radius:10px;display:grid;gap:9px;align-content:start;min-width:0}
+.p-admin-workspace .cgp-pane-title h3{font-size:15px;font-weight:600}
+.p-admin-workspace .cgp-bulk-scroll{max-height:240px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;display:grid;align-content:start;gap:3px}
+.p-admin-workspace .cgp-recipient{display:flex;align-items:center;gap:9px;padding:7px;border-radius:7px;cursor:pointer;min-width:0}
+.p-admin-workspace .cgp-recipient:hover,.p-admin-workspace .cgp-library-choice:hover:not(:disabled){background:#f0f5ed}
+.p-admin-workspace .cgp-recipient input{accent-color:#476743;width:16px;height:16px;flex-shrink:0}
+.p-admin-workspace .cgp-recipient span,.p-admin-workspace .cgp-library-choice span{min-width:0;overflow-wrap:anywhere}
+.p-admin-workspace .cgp-recipient small,.p-admin-workspace .cgp-library-choice small{display:block;color:var(--p-muted);font-size:11px;line-height:1.3}
+.p-admin-workspace .cgp-library-choice{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;background:#f8faf7;border:1px solid transparent;padding:8px;border-radius:7px;color:var(--p-ink)}
+.p-admin-workspace .cgp-library-choice strong{font-size:13px;font-weight:500}
+.p-admin-workspace .cgp-library-choice b{font-size:19px;color:#476743}
+.p-admin-workspace .cgp-bulk-shortcuts{display:flex;justify-content:space-between;gap:8px}
+.p-admin-workspace .cgp-bulk-shortcuts button{border:0;background:none;color:#385c38;font-size:12px;text-decoration:underline;padding:3px}
+.p-admin-workspace .cgp-draft-row{display:grid;grid-template-columns:minmax(135px,1fr) minmax(130px,1fr) minmax(130px,1.3fr);gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--p-line)}
+.p-admin-workspace .cgp-draft-title{display:flex;gap:7px;align-items:center;min-width:0;font-size:13px;overflow-wrap:anywhere}
+.p-admin-workspace .cgp-draft-title>span{color:var(--p-muted);font-size:11px}
+.p-admin-workspace .cgp-draft-title strong{flex:1}
+.p-admin-workspace .cgp-remove{min-width:29px;min-height:29px;flex-shrink:0}
+.p-admin-workspace .cgp-draft-row label{display:grid;gap:3px;font-size:11px;color:var(--p-muted)}
+.p-admin-workspace .cgp-draft-row input{font-size:13px}
+.p-admin-workspace .cgp-bulk-footer{position:sticky;bottom:-22px;background:#fff;border-top:1px solid var(--p-line);padding:13px 0}
+.p-admin-workspace .cgp-receipt{color:#365329;background:#edf6e7;border:1px solid #c8dec0;border-radius:8px;padding:12px}
+@media(max-width:900px){.p-admin-workspace .cgp-draft-row{grid-template-columns:1fr 1fr}.p-admin-workspace .cgp-draft-title{grid-column:1/-1}}
+@media(max-width:760px){.p-admin-workspace .p-main{margin-left:0;padding:8px 16px 90px}.p-admin-workspace .p-sidebar{width:100%;padding:0}.p-admin-workspace .p-sidebar nav{justify-content:flex-start;gap:0}.p-admin-workspace .p-sidebar nav button{min-width:60px;min-height:50px;padding:5px 2px}.p-admin-workspace .cgp-client-switch{top:0}}
+@media(max-width:580px){.p-admin-workspace .cgp-switch-controls{grid-template-columns:1fr auto}.p-admin-workspace .cgp-switch-controls>input{grid-column:1/-1}.p-admin-workspace .cgp-bulk-grid{grid-template-columns:1fr}.p-admin-workspace .cgp-draft-row{grid-template-columns:1fr}.p-admin-workspace .cgp-draft-title{grid-column:auto}.p-admin-workspace .p-modal:has(.cgp-bulk){padding:14px}.p-admin-workspace .cgp-bulk-footer{bottom:-14px}}
+
+.p-admin-workspace .cgp-switch-results{display:flex;flex-wrap:wrap;gap:6px;padding-top:8px}
+.p-admin-workspace .cgp-switch-results button{border:1px solid var(--p-line);background:#f7faf6;color:var(--p-ink);padding:7px 10px;border-radius:7px;font-size:12px}
+.p-admin-workspace .cgp-switch-results button:hover{background:var(--p-lime)}
+.p-admin-workspace .cgp-switch-results button span{color:var(--p-muted);padding-left:5px}
+
+/* Coach-only shortcuts */
+.p-admin-workspace .cgp-most-prescribed{display:grid;gap:6px;padding:9px;border:1px solid var(--p-line);border-radius:8px;background:#f7faf6;min-width:0}
+.p-admin-workspace .cgp-library-frequent{margin:0 0 12px;padding:12px}
+.p-admin-workspace .cgp-frequent-heading{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;flex-wrap:wrap}
+.p-admin-workspace .cgp-frequent-heading small{font-size:10px;color:var(--p-muted);font-weight:400}
+.p-admin-workspace .cgp-frequent-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.p-admin-workspace .cgp-library-frequent .cgp-frequent-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.p-admin-workspace .cgp-frequent-choice{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;text-align:left;padding:7px;border:1px solid #dbe5d7;border-radius:6px;background:white;color:var(--p-ink);font-size:11px;line-height:1.25}
+.p-admin-workspace .cgp-frequent-choice span{overflow-wrap:anywhere;min-width:0}
+.p-admin-workspace .cgp-frequent-choice b{font-size:15px;color:#456344;line-height:1}
+.p-admin-workspace .cgp-frequent-choice small{color:var(--p-muted);font-size:10px;white-space:nowrap}
+.p-admin-workspace .cgp-frequent-choice[aria-pressed=true],.p-admin-workspace .cgp-frequent-choice:hover:not(:disabled){background:#e3efd8;border-color:#aac79e}
+.p-admin-workspace .cgp-copy-icon{display:inline-flex;align-items:center;justify-content:center}
+.p-admin-workspace .p-modal:has(.cgp-copy-form){max-width:560px}
+.p-admin-workspace .cgp-copy-form{display:grid;gap:12px;margin-top:12px}
+.p-admin-workspace .cgp-copy-source{background:#f2f6ef;border:1px solid var(--p-line);border-radius:8px;padding:10px;display:grid;gap:3px}
+.p-admin-workspace .cgp-copy-source strong{font-size:14px}
+.p-admin-workspace .cgp-copy-source small{color:var(--p-muted);font-size:12px}
+.p-admin-workspace .cgp-copy-form fieldset{margin:0;padding:0;border:0;min-width:0;display:grid;gap:8px}
+.p-admin-workspace .cgp-copy-label,.p-admin-workspace .cgp-copy-options label{display:grid;gap:4px;font-size:12px;font-weight:500}
+.p-admin-workspace .cgp-copy-form input:not([type=checkbox]),.p-admin-workspace .cgp-copy-form textarea{width:100%;min-width:0;border:1px solid var(--p-line);background:white;color:var(--p-ink);border-radius:7px;padding:8px;font-size:13px}
+.p-admin-workspace .cgp-copy-recipients{max-height:215px;overflow:auto;border:1px solid var(--p-line);border-radius:8px;padding:4px;display:grid;gap:2px;overscroll-behavior:contain}
+.p-admin-workspace .cgp-copy-recipient{display:flex;align-items:center;gap:8px;padding:7px;border-radius:5px;font-size:13px;cursor:pointer}
+.p-admin-workspace .cgp-copy-recipient:hover{background:#f0f5ed}
+.p-admin-workspace .cgp-copy-recipient input{accent-color:#456344;width:16px;height:16px;flex-shrink:0}
+.p-admin-workspace .cgp-copy-recipient small{margin-left:auto;font-size:10px;color:var(--p-muted)}
+.p-admin-workspace .cgp-copy-options{border-top:1px solid var(--p-line);padding-top:6px}
+.p-admin-workspace .cgp-copy-options summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;padding:5px 0}
+.p-admin-workspace .cgp-copy-options summary span{font-size:11px;color:var(--p-muted)}
+.p-admin-workspace .cgp-copy-options label{margin-top:8px}
+.p-admin-workspace .cgp-copy-options .p-link{font-size:11px}
+.p-admin-workspace .cgp-copy-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--p-line);padding-top:10px}
+.p-admin-workspace .cgp-copy-footer>span{font-size:12px;color:var(--p-muted);overflow-wrap:anywhere;min-width:0}
+@media(max-width:900px){.p-admin-workspace .cgp-library-frequent .cgp-frequent-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.p-admin-workspace .cgp-copy-footer{flex-wrap:wrap}.p-admin-workspace .cgp-copy-footer .p-button{width:100%}.p-admin-workspace .cgp-copy-icon{min-width:27px;padding:3px}.p-admin-workspace .cgp-frequent-choice{font-size:10px}}
+
+
+/* The desktop columns remain unchanged. On narrow coach screens, expose the
+   same sections through persistent controls rather than stacking long lists. */
+.p-admin-workspace .cgp-section-anchor,.p-admin-workspace .cgp-client-section-nav{display:none}
+.p-admin-workspace .cgp-client-sessions{display:grid;gap:12px;min-width:0}
+@media(max-width:1050px){
+ .p-admin-workspace .cgp-client-switch{position:relative;top:auto}
+ .p-admin-workspace .cgp-section-anchor{display:block;height:0}
+ .p-admin-workspace .cgp-client-section-nav{position:sticky;top:0;z-index:11;display:flex;gap:4px;padding:5px;margin:0 0 12px;background:#fff;border:1px solid var(--p-line);border-radius:10px;box-shadow:0 2px 8px #2137250d;min-width:0}
+ .p-admin-workspace .cgp-client-section-nav button{flex:1;min-width:0;min-height:44px;padding:6px 3px;border:0;border-radius:7px;background:transparent;font-size:12px;line-height:1.2;font-weight:500;color:var(--p-muted)}
+ .p-admin-workspace .cgp-client-section-nav button[aria-pressed=true]{color:var(--p-ink);background:var(--p-lime);font-weight:600}
+ .p-admin-workspace .cgp-client-profile-grid[data-active-panel]{grid-template-columns:minmax(0,1fr);gap:0}
+ .p-admin-workspace .cgp-client-profile-grid[data-active-panel] .cgp-client-profile-side{display:contents}
+ .p-admin-workspace .cgp-client-profile-grid[data-active-panel="homework"] [data-client-panel]:not([data-client-panel="homework"]),
+ .p-admin-workspace .cgp-client-profile-grid[data-active-panel="notes"] [data-client-panel]:not([data-client-panel="notes"]),
+ .p-admin-workspace .cgp-client-profile-grid[data-active-panel="sessions"] [data-client-panel]:not([data-client-panel="sessions"]),
+ .p-admin-workspace .cgp-client-profile-grid[data-active-panel="settings"] [data-client-panel]:not([data-client-panel="settings"]){display:none}
+ .p-admin-workspace .cgp-session-scroll,.p-admin-workspace .cgp-note-scroll{max-height:min(250px,42dvh);overscroll-behavior-y:auto}
+ .p-admin-workspace .cgp-admin-bookings-list{max-height:60dvh;overscroll-behavior-y:auto}
+}
+@media(max-width:760px){
+ .p-admin-workspace .p-mobile-top{padding:10px 0;margin-bottom:14px;gap:10px}
+ .p-admin-workspace .p-main{min-width:0;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+ .p-admin-workspace .p-sidebar nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));overflow:visible;padding-left:4px;padding-right:4px}
+ .p-admin-workspace .p-sidebar nav button{min-width:0;min-height:50px;gap:4px;line-height:1.15;padding:5px 0;font-size:clamp(9px,2.5vw,10px)}
+ .p-admin-workspace .cgp-session-line select,.p-admin-workspace .cgp-session-edit{min-height:40px}
+ .p-admin-workspace .cgp-sessions-compact summary,.p-admin-workspace .cgp-coach-notes summary,.p-admin-workspace .cgp-admin-account>summary{min-height:44px}
+ .p-admin-workspace .cgp-client-switch{margin-bottom:12px}
+ .p-admin-workspace .p-page-heading{margin-bottom:14px}
+}
+@media(max-width:760px){
+ .p-admin-workspace .p-page-heading:has(+ .cgp-section-anchor)>.p-kicker{display:none}
+ .p-admin-workspace .p-page-heading:has(+ .cgp-section-anchor) h1{font-size:28px}
+ .p-admin-workspace .p-back{margin-bottom:8px}
+ .p-admin-workspace .cgp-client-switch{padding:9px 10px}
+}
